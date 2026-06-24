@@ -1,0 +1,13 @@
+{
+  "name": "su-sana",
+  "version": "1.0.0",
+  "description": "Servidor web para la aplicación de costura Sú Sana",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2"
+  }
+}

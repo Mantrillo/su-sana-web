@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#B67352">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Sú Sana - Agenda de Costura</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Header Section -->
+    <header>
+      <div class="header-brand">
+        <!-- Inline logo SVG matching brand design -->
+        <div class="header-logo">
+          <svg viewBox="0 0 200 200" width="100%" height="100%">
+            <defs>
+              <style>
+                .flower-head { fill: none; stroke: #B67352; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+              </style>
+            </defs>
+            <g transform="translate(100, 100) scale(1.1)">
+              <!-- Minimal flower icon for header -->
+              <path d="M 0 0 C -15 -25, -5 -50, 0 -60 C 5 -50, 15 -25, 0 0 Z" class="flower-head"/>
+              <path d="M -5 -10 C -25 -20, -30 -35, -15 -45 C -5 -40, -5 -25, -5 -10" class="flower-head"/>
+              <path d="M 5 -10 C 25 -20, 30 -35, 15 -45 C 5 -40, 5 -25, 5 -10" class="flower-head"/>
+              <path d="M 0 0 C 0 15, -8 25, -12 35" class="flower-head"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="header-title">Sú Sana <span>Agenda & Costuras</span></h1>
+      </div>
+      <div>
+        <button class="btn btn-outline btn-sm" style="padding: 8px;" onclick="openNewOrderModal()" aria-label="Nuevo Pedido">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+
+      <!-- TAB 1: INICIO (DASHBOARD) -->
+      <section id="tab-inicio" class="tab-content active">
+        <h2 class="section-title">Resumen del Mes</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card earnings">
+            <span class="kpi-label">Ganancia</span>
+            <div id="dash-ganancias" class="kpi-value">$0</div>
+          </div>
+          <div class="kpi-card pending">
+            <span class="kpi-label">Completados</span>
+            <div id="dash-terminados-count" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card full-width">
+            <div style="display: flex; justify-content: space-between;">
+              <div>
+                <span class="kpi-label" style="color: var(--color-primary-dark)">Facturación Total</span>
+                <div id="dash-facturado" class="kpi-value" style="font-size: 28px; color: var(--color-primary-dark);">$0</div>
+              </div>
+              <div style="text-align: right; border-left: 1px solid var(--color-border); padding-left: 20px;">
+                <span class="kpi-label">Costo de Insumos</span>
+                <div id="dash-gastos" class="kpi-value" style="font-size: 16px; color: var(--color-danger); margin-top: 8px;">$0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Próximas Entregas <span>Agenda</span></h2>
+        <div id="dashboard-urgent-list" class="card-list">
+          <!-- Dinámico en app.js -->
+        </div>
+      </section>
+
+      <!-- TAB 2: PEDIDOS (LISTADO GENERAL) -->
+      <section id="tab-pedidos" class="tab-content">
+        <!-- Search bar -->
+        <div class="search-container">
+          <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="search-orders" class="search-input" placeholder="Buscar cliente o prenda...">
+        </div>
+
+        <!-- Horizontal filter scroll -->
+        <div class="filter-scroll-container">
+          <button class="filter-btn active" onclick="filterOrders('todos', this)">Todos</button>
+          <button class="filter-btn" onclick="filterOrders('pendiente', this)">Pendientes</button>
+          <button class="filter-btn" onclick="filterOrders('proceso', this)">En Proceso</button>
+          <button class="filter-btn" onclick="filterOrders('terminado', this)">Terminados</button>
+          <button class="filter-btn" onclick="filterOrders('entregado', this)">Entregados</button>
+        </div>
+
+        <div id="orders-list" class="card-list">
+          <!-- Dinámico en app.js -->
+        </div>
+      </section>
+
+      <!-- TAB 3: CATÁLOGO DE PRECIOS -->
+      <section id="tab-catalogo" class="tab-content">
+        <div class="section-title">
+          Catálogo de Referencia
+          <button class="btn btn-secondary btn-sm" style="width: auto; padding: 6px 12px;" onclick="openNewCatalogModal()">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Agregar
+          </button>
+        </div>
+        <div id="catalog-list" class="card-list" style="margin-top: 10px;">
+          <!-- Dinámico en app.js -->
+        </div>
+      </section>
+
+      <!-- TAB 4: RESPALDOS Y AJUSTES -->
+      <section id="tab-config" class="tab-content">
+        <div class="config-group">
+          <h3 class="config-title">
+            <svg viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Respaldar Información
+          </h3>
+          <p class="config-desc">Descarga una copia de seguridad con todos los pedidos, medidas y costos registrados. Guárdala en tu teléfono o envíala por WhatsApp.</p>
+          <button class="btn btn-primary" onclick="exportBackup()">
+            Exportar copia de seguridad
+          </button>
+        </div>
+
+        <div class="config-group">
+          <h3 class="config-title">
+            <svg viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Restaurar Información
+          </h3>
+          <p class="config-desc">Sube un archivo de copia de seguridad (.json) generado anteriormente para recuperar tus datos en este celular.</p>
+          <input type="file" id="import-file-input" class="hidden-file-input" accept=".json" onchange="handleImportFile(event)">
+          <button class="btn btn-outline" onclick="triggerImportFile()">
+            Importar copia de seguridad
+          </button>
+        </div>
+
+        <!-- About Brand Card -->
+        <div class="config-group" style="text-align: center; border: none; background: transparent; box-shadow: none;">
+          <div style="width: 100px; height: 100px; margin: 0 auto 10px auto;">
+            <!-- Render complete brand logo -->
+            <object data="assets/logo.svg" type="image/svg+xml" style="width:100%; height:100%;"></object>
+          </div>
+          <p style="font-family: var(--font-title); font-size: 18px; font-weight: 700; color: var(--color-primary-dark);">Sú Sana</p>
+          <p style="font-style: italic; font-size: 11px; color: var(--color-text-light); margin-top: 4px; line-height: 1.4;">
+            "Cada pieza es una manifestación de amor y bienestar, diseñada para elevar tu espíritu y armonizar tu vida."
+          </p>
+          <p style="font-size: 11px; color: var(--color-text-light); margin-top: 12px; font-weight: 700; letter-spacing: 0.5px;">@Sú_Sana</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING ACTION BUTTON (Only visible on Pedidos tab) -->
+    <button class="fab" onclick="openNewOrderModal()" id="main-fab" aria-label="Añadir nuevo pedido">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="inicio" onclick="switchTab('inicio')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Inicio
+      </button>
+      <button class="nav-item" data-tab="pedidos" onclick="switchTab('pedidos')">
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+        Pedidos
+      </button>
+      <button class="nav-item" data-tab="catalogo" onclick="switchTab('catalogo')">
+        <svg viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+        Precios
+      </button>
+      <button class="nav-item" data-tab="config" onclick="switchTab('config')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg>
+        Ajustes
+      </button>
+    </nav>
+
+    <!-- MODAL OVERLAY: NUEVO/EDITAR PEDIDO (BOTTOM SHEET MODAL) -->
+    <div id="modal-order-overlay" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="modal-order-title" class="modal-title">Nuevo Pedido</h3>
+          <button class="close-btn" onclick="closeOverlay('modal-order-overlay')" aria-label="Cerrar modal">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <form id="order-form" onsubmit="saveOrder(event)">
+          <!-- General Client Info -->
+          <div class="form-group">
+            <label class="form-label" for="order-client-name">Cliente *</label>
+            <input type="text" id="order-client-name" class="form-input" placeholder="Nombre completo de la clienta" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="order-client-phone">Teléfono</label>
+              <input type="tel" id="order-client-phone" class="form-input" placeholder="Ej. 12345678">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="order-deadline">Fecha Entrega *</label>
+              <input type="date" id="order-deadline" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="order-type">Prenda / Trabajo *</label>
+              <input type="text" id="order-type" class="form-input" placeholder="Ej. Vestido de novia" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="order-status">Estado</label>
+              <select id="order-status" class="form-select">
+                <option value="pendiente">Pendiente</option>
+                <option value="proceso">En Proceso</option>
+                <option value="terminado">Terminado</option>
+                <option value="entregado">Entregado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section: Clothing Measures (Collapsible) -->
+          <div class="collapsible-header" id="measures-header" onclick="toggleMeasures()">
+            <span>Medidas de la Clienta (cm)</span>
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="collapsible-content" id="measures-content">
+            <div class="measure-input-group">
+              <label for="measure-busto">Busto</label>
+              <input type="number" id="measure-busto" placeholder="-">
+            </div>
+            <div class="measure-input-group">
+              <label for="measure-cintura">Cintura</label>
+              <input type="number" id="measure-cintura" placeholder="-">
+            </div>
+            <div class="measure-input-group">
+              <label for="measure-cadera">Cadera</label>
+              <input type="number" id="measure-cadera" placeholder="-">
+            </div>
+            <div class="measure-input-group">
+              <label for="measure-talle-del">Talle Del.</label>
+              <input type="number" id="measure-talle-del" placeholder="-">
+            </div>
+            <div class="measure-input-group">
+              <label for="measure-talle-esp">Talle Esp.</label>
+              <input type="number" id="measure-talle-esp" placeholder="-">
+            </div>
+            <div class="measure-input-group">
+              <label for="measure-largo">Largo Total</label>
+              <input type="number" id="measure-largo" placeholder="-">
+            </div>
+          </div>
+
+          <!-- Section: Notes/Instructions -->
+          <div class="form-group">
+            <label class="form-label" for="order-notes">Notas / Diseños especiales</label>
+            <textarea id="order-notes" class="form-textarea" placeholder="Ej. Detalle de encaje en mangas, cuello en V..."></textarea>
+          </div>
+
+          <!-- Section: Dynamic Cost Calculator -->
+          <div class="cost-calculator-box">
+            <div class="calc-section-title">
+              <span>Gastos del Trabajo</span>
+              <span style="color: var(--color-danger); text-transform: none;">Materiales e insumos</span>
+            </div>
+
+            <!-- In-line fields to add cost -->
+            <div class="add-cost-inline">
+              <input type="text" id="new-cost-name" placeholder="Ej. Hilos, Botón, Tela...">
+              <input type="number" id="new-cost-value" placeholder="$ Pesos" min="0">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addCostItem()">+ Costo</button>
+            </div>
+
+            <!-- Current cost list -->
+            <div id="calc-costs-list" class="cost-items-list">
+              <!-- Dinámico -->
+            </div>
+
+            <!-- Labor Input -->
+            <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
+              <label class="form-label" style="font-size: 11px;" for="order-labor">Costo Mano de Obra ($)</label>
+              <input type="number" id="order-labor" class="form-input" style="padding: 8px 12px;" placeholder="Tu pago fijo por el trabajo" min="0" oninput="handleLaborChange(this.value)">
+            </div>
+
+            <!-- Profit markup slider -->
+            <div class="profit-controls">
+              <div class="profit-slider-header">
+                <span>Porcentaje de Ganancia</span>
+                <span id="profit-percent-text" class="pct">50%</span>
+              </div>
+              <input type="range" id="profit-slider" class="profit-slider" min="0" max="200" step="5" value="50" oninput="handleProfitSliderChange(this.value)">
+              
+              <!-- Quick percentage selectors -->
+              <div class="profit-quick-btns">
+                <button type="button" class="btn-quick-profit" data-value="0" onclick="setQuickProfit(0)">0%</button>
+                <button type="button" class="btn-quick-profit" data-value="30" onclick="setQuickProfit(30)">30%</button>
+                <button type="button" class="btn-quick-profit" data-value="50" onclick="setQuickProfit(50)">50%</button>
+                <button type="button" class="btn-quick-profit" data-value="100" onclick="setQuickProfit(100)">100%</button>
+              </div>
+            </div>
+
+            <!-- Real-time Summary Box -->
+            <div class="calc-summary">
+              <div class="calc-summary-row">
+                <span>Costo Insumos:</span>
+                <span id="calc-summary-costs">$0</span>
+              </div>
+              <div class="calc-summary-row">
+                <span>Mano de Obra:</span>
+                <span id="calc-summary-labor">$0</span>
+              </div>
+              <div class="calc-summary-row">
+                <span>% Ganancia aplicada:</span>
+                <span id="calc-summary-profit">$0</span>
+              </div>
+              <div class="calc-summary-row total">
+                <span>Precio Final Sugerido:</span>
+                <span id="calc-summary-total">$0</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Form submission & deletion -->
+          <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+              Guardar Trabajo
+            </button>
+            <div class="form-row">
+              <button type="button" class="btn btn-outline" onclick="closeOverlay('modal-order-overlay')">
+                Cancelar
+              </button>
+              <button type="button" id="btn-delete-order" class="btn btn-danger" onclick="deleteCurrentOrder()">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- MODAL OVERLAY: AGREGAR AL CATÁLOGO -->
+    <div id="modal-catalog-overlay" class="modal-overlay">
+      <div class="modal-sheet" style="max-height: 60%;">
+        <div class="modal-header">
+          <h3 id="modal-catalog-title" class="modal-title">Agregar Servicio</h3>
+          <button class="close-btn" onclick="closeOverlay('modal-catalog-overlay')" aria-label="Cerrar modal">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <form id="catalog-form" onsubmit="saveCatalogItem(event)">
+          <div class="form-group">
+            <label class="form-label" for="cat-name">Nombre del Trabajo / Arreglo *</label>
+            <input type="text" id="cat-name" class="form-input" placeholder="Ej. Dobladillo Vestido Fiesta" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="cat-price">Precio Base ($) *</label>
+              <input type="number" id="cat-price" class="form-input" placeholder="Precio cobrado" required min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cat-category">Categoría</label>
+              <select id="cat-category" class="form-select">
+                <option value="arreglo">Arreglo</option>
+                <option value="confeccion">Confección Completa</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+            <button type="submit" id="btn-save-catalog" class="btn btn-primary">Añadir</button>
+            <div class="form-row">
+              <button type="button" class="btn btn-outline" onclick="closeOverlay('modal-catalog-overlay')">Cancelar</button>
+              <button type="button" id="btn-delete-catalog" class="btn btn-danger" onclick="deleteCatalogItem()" style="display: none;">Eliminar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

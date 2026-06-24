@@ -1,0 +1,17 @@
+{
+  "name": "Sú Sana - Agenda y Costura",
+  "short_name": "Sú Sana",
+  "description": "Aplicación de gestión de pedidos, costos y ganancias para costureras y modistas.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF7F2",
+  "theme_color": "#B67352",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
